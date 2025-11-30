@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Online Interaktif</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#000;                 /* HITAM */
+        color:white;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        min-height:100vh;
+        padding:20px;
+    }
+
+    .quiz-box{
+        width:100%;
+        max-width:500px;
+        background:#111;                 /* BOX HITAM GELAP */
+        padding:25px;
+        border-radius:16px;
+        box-shadow:0 0 25px rgba(255,255,255,0.1);
+        animation:fadeIn .6s ease;
+    }
+
+    @keyframes fadeIn{
+        from{opacity:0; transform:translateY(20px);}
+        to{opacity:1; transform:translateY(0);}
+    }
+
+    .question{
+        font-size:20px;
+        margin-bottom:15px;
+        font-weight:600;
+    }
+
+    .choices button{
+        width:100%;
+        text-align:left;
+        padding:12px;
+        margin:8px 0;
+        border:0;
+        border-radius:10px;
+        font-size:16px;
+        cursor:pointer;
+        background:#222;                  /* TOMBOL GELAP */
+        color:white;
+        transition:0.2s;
+    }
+
+    .choices button:hover{
+        background:#333;
+    }
+
+    /* JAWABAN BENAR/SALAH */
+    .correct{
+        background:#22c55e !important;   /* HIJAU */
+    }
+
+    .wrong{
+        background:#dc2626 !important;   /* MERAH */
+    }
+
+    /* TOMBOL NEXT KUNING */
+    #nextBtn{
+        margin-top:20px;
+        width:100%;
+        padding:12px;
+        background:#facc15;              /* KUNING */
+        border:0;
+        color:black;
+        font-weight:bold;
+        font-size:16px;
+        border-radius:10px;
+        cursor:pointer;
+        display:none;
+        transition:0.2s;
+    }
+
+    #nextBtn:hover{
+        background:#eab308;              /* KUNING LEBIH GELAP */
+    }
+</style>
+</head>
+<body>
+
+<div class="quiz-box">
+    <div id="questionBox" class="question"></div>
+    <div class="choices" id="choicesBox"></div>
+    <button id="nextBtn">Pertanyaan Selanjutnya</button>
+</div>
+
+<script>
+// ============= 20 SOAL QUIZ =============
+const questions = [
+    {q:"Siapa presiden pertama Indonesia?", c:["Soekarno","Soeharto","Habibie","Megawati"], a:0},
+    {q:"Pulau terbesar di Indonesia?", c:["Sumatra","Kalimantan","Papua","Sulawesi"], a:1},
+    {q:"Ibu kota Indonesia saat ini?", c:["Jakarta","Bandung","Nusantara (IKN)","Surabaya"], a:2},
+    {q:"Rumus luas segitiga?", c:["a×t","1/2×a×t","p×l","1/2×p×l"], a:1},
+    {q:"Planet terbesar di tata surya?", c:["Bumi","Mars","Jupiter","Saturnus"], a:2},
+    {q:"Gunung tertinggi di Indonesia?", c:["Semeru","Kerinci","Puncak Jaya","Rinjani"], a:2},
+    {q:"Bentuk bendera Indonesia?", c:["Merah-Putih","Putih-Merah","Hitam-Putih","Putih-Hitam"], a:0},
+    {q:"Ibukota Jawa Tengah?", c:["Semarang","Solo","Magelang","Purwokerto"], a:0},
+    {q:"Hewan tercepat di darat?", c:["Singa","Harimau","Cheetah","Serigala"], a:2},
+    {q:"Benua terbesar?", c:["Eropa","Asia","Afrika","Amerika"], a:1},
+    {q:"Simbol kimia air?", c:["CO2","O2","H2O","NaCl"], a:2},
+    {q:"Burung yang bisa menirukan suara manusia?", c:["Elang","Merpati","Beo","Gagak"], a:2},
+    {q:"Ibukota Jepang?", c:["Kyoto","Osaka","Tokyo","Nagoya"], a:2},
+    {q:"Tahun Proklamasi Indonesia?", c:["1942","1944","1945","1950"], a:2},
+    {q:"Mata uang Thailand?", c:["Baht","Rupiah","Yen","Ringgit"], a:0},
+    {q:"Waktu bumi mengelilingi matahari?", c:["24 jam","7 hari","30 hari","365 hari"], a:3},
+    {q:"Ilmu tentang hewan disebut?", c:["Botani","Zoologi","Geologi","Biologi"], a:1},
+    {q:"Bahasa pemrograman untuk web?", c:["Python","JavaScript","C++","Java"], a:1},
+    {q:"Negara dengan penduduk terbanyak?", c:["India","USA","Cina","Rusia"], a:2},
+    {q:"Penyanyi lagu 'Merakit'?", c:["Tulus","Nadin Amizah","Tiara Andini","Fiersa Besari"], a:1}
+];
+
+let index = 0;
+let score = 0;
+
+const qBox = document.getElementById("questionBox");
+const cBox = document.getElementById("choicesBox");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion(){
+    const item = questions[index];
+    qBox.textContent = `(${index+1}/20) ${item.q}`;
+
+    cBox.innerHTML = "";
+    item.c.forEach((choice,i)=>{
+        const btn = document.createElement("button");
+        btn.textContent = choice;
+        btn.onclick = ()=> selectAnswer(btn, i);
+        cBox.appendChild(btn);
+    });
+
+    nextBtn.style.display = "none";
+}
+
+function selectAnswer(btn, i){
+    const correctIndex = questions[index].a;
+    const buttons = cBox.querySelectorAll("button");
+
+    buttons.forEach(b => b.disabled = true);
+
+    if(i === correctIndex){
+        btn.classList.add("correct");
+        score++;
+    } else {
+        btn.classList.add("wrong");
+        buttons[correctIndex].classList.add("correct");
+    }
+
+    nextBtn.style.display = "block";
+}
+
+nextBtn.onclick = ()=>{
+    index++;
+    if(index < questions.length){
+        loadQuestion();
+    } else {
+        finishQuiz();
+    }
+};
+
+function finishQuiz(){
+    qBox.textContent = "🎉 Quiz Selesai!";
+    cBox.innerHTML = `<h2 style="text-align:center">Skor Anda: ${score} / 20</h2>`;
+    nextBtn.style.display = "none";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
